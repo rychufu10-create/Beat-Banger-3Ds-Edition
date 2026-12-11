@@ -1,5 +1,5 @@
 name: Build 3DS CIA
-"on":
+on:
 push:
 workflow_dispatch:
 jobs:
@@ -17,7 +17,6 @@ steps:
     shell: bash
     run: |
       set -euo pipefail
-
       apt-get update
       apt-get install -y wget unzip
 
