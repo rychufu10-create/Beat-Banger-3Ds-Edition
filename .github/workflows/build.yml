@@ -1,45 +1,55 @@
 name: Build 3DS CIA
 on:
-  push:
-  workflow_dispatch:
-
+push:
+workflow_dispatch:
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    container:
-      image: devkitpro/devkitarm:latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          submodules: recursive
+build:
+runs-on: ubuntu-latest
+container:
+image: devkitpro/devkitarm:latest
+steps:
+  - name: Checkout repository
+    uses: actions/checkout@v4
+    with:
+      submodules: recursive
 
-      - name: Install bannertool and makerom
-        run: |
-          apt-get update && apt-get install -y wget unzip
-          
-          # Download bannertool
-          wget -q https://github.com
-          unzip -q bannertool.zip -d bannertool_bin
-          cp bannertool_bin/linux-x86_64/bannertool /usr/local/bin/
-          chmod +x /usr/local/bin/bannertool
-          
-          # Download makerom
-          wget -q https://github.com
-          unzip -q makerom-v0.18.4-ubuntu_x86_64.zip -d makerom_bin
-          cp makerom_bin/makerom /usr/local/bin/
-          chmod +x /usr/local/bin/makerom
+  - name: Install bannertool and makerom
+    shell: bash
+    run: |
+      set -euo pipefail
 
-      - name: Build project
-        run: make
+      apt-get update
+      apt-get install -y wget unzip
 
-      - name: Upload compiled artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: Beat-Banger-3DS-Build
-          path: |
-            *.cia
-            *.3dsx
-            *.elf
-            build/*.cia
-            build/*.3dsx
+      # Download bannertool release archive.
+      wget -q --show-progress \
+        "https://github.com/Steveice10/bannertool/releases/latest/download/bannertool.zip" \
+        -O bannertool.zip
+      unzip -t bannertool.zip
+      mkdir -p bannertool_bin
+      unzip -q bannertool.zip -d bannertool_bin
+      install -m 0755 "$(find bannertool_bin -type f -name bannertool | head -n 1)" /usr/local/bin/bannertool
+
+      # Download makerom release archive.
+      wget -q --show-progress \
+        "https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.18.4/makerom-v0.18.4-ubuntu_x86_64.zip" \
+        -O makerom.zip
+      unzip -t makerom.zip
+      mkdir -p makerom_bin
+      unzip -q makerom.zip -d makerom_bin
+      install -m 0755 "$(find makerom_bin -type f -name makerom | head -n 1)" /usr/local/bin/makerom
+
+  - name: Build project
+    run: make
+
+  - name: Upload compiled artifacts
+    uses: actions/upload-artifact@v4
+    with:
+      name: Beat-Banger-3DS-Build
+      path: |
+        *.cia
+        *.3dsx
+        *.elf
+        build/*.cia
+        build/*.3dsx
+      if-no-files-found: error
