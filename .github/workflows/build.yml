@@ -1,5 +1,4 @@
 name: Build 3DS CIA
-
 on:
   push:
   workflow_dispatch:
@@ -9,7 +8,6 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: devkitpro/devkitarm:latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -23,6 +21,7 @@ jobs:
           unzip -q bannertool.zip -d bannertool_bin
           cp bannertool_bin/linux-x86_64/bannertool /usr/local/bin/
           chmod +x /usr/local/bin/bannertool
+
           wget -q https://github.com
           unzip -q makerom-v0.18.4-ubuntu_x86_64.zip -d makerom_bin
           cp makerom_bin/makerom /usr/local/bin/
