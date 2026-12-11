@@ -1,7 +1,35 @@
-name: Workflow syntax test
-on: push
+name: Build 3DS CIA
+on:
+push:
+workflow_dispatch:
 jobs:
-test:
+build:
 runs-on: ubuntu-latest
+container:
+image: devkitpro/devkitarm:latest
 steps:
-- run: echo "Workflow YAML is valid"
+- name: Checkout repository
+uses: actions/checkout@v4
+with:
+submodules: recursive
+  - name: Install build tools
+    shell: bash
+    run: |
+      set -euo pipefail
+      apt-get update
+      apt-get install -y wget unzip
+
+  - name: Build project
+    run: make
+
+  - name: Upload compiled artifacts
+    uses: actions/upload-artifact@v4
+    with:
+      name: Beat-Banger-3DS-Build
+      path: |
+        *.cia
+        *.3dsx
+        *.elf
+        build/*.cia
+        build/*.3dsx
+      if-no-files-found: error
