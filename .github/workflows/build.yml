@@ -17,11 +17,14 @@ jobs:
       - name: Install bannertool and makerom
         run: |
           apt-get update && apt-get install -y wget unzip
+          
+          # Download bannertool
           wget -q https://github.com
           unzip -q bannertool.zip -d bannertool_bin
           cp bannertool_bin/linux-x86_64/bannertool /usr/local/bin/
           chmod +x /usr/local/bin/bannertool
-
+          
+          # Download makerom
           wget -q https://github.com
           unzip -q makerom-v0.18.4-ubuntu_x86_64.zip -d makerom_bin
           cp makerom_bin/makerom /usr/local/bin/
